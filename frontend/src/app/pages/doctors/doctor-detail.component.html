@@ -1,0 +1,179 @@
+<div class="container page">
+  <a routerLink="/doctors" class="back"><app-icon name="arrow-left" [size]="16" /> Retour aux médecins</a>
+
+  @if (loadingDoctor()) {
+    <div class="layout">
+      <div class="skeleton" style="height: 420px"></div>
+      <div class="skeleton" style="height: 420px"></div>
+    </div>
+  } @else if (notFound()) {
+    <div class="card empty-state">
+      <span class="empty-icon"><app-icon name="user" [size]="24" /></span>
+      <h3>Médecin introuvable</h3>
+      <p>Ce profil n'existe pas ou n'est plus disponible.</p>
+      <a routerLink="/doctors" class="btn btn-primary">Voir tous les médecins</a>
+    </div>
+  } @else if (doctor(); as d) {
+    <div class="layout">
+      <!-- ============ profile ============ -->
+      <aside class="profile card">
+        <div class="profile-head">
+          <app-avatar [name]="d.fullName" size="xl" />
+          <h1>Dr. {{ d.fullName }}</h1>
+          <span class="badge badge-primary no-dot">{{ d.specialty }}</span>
+          @if (d.rating) {
+            <span class="rating"><app-icon name="star" [size]="14" /> {{ d.rating }} / 5</span>
+          }
+        </div>
+
+        <div class="facts">
+          <div class="fact">
+            <app-icon name="banknote" />
+            <div><span>Tarif consultation</span><b>{{ d.consultationFee ?? '—' }} DT</b></div>
+          </div>
+          @if (d.yearsOfExperience) {
+            <div class="fact">
+              <app-icon name="award" />
+              <div><span>Expérience</span><b>{{ d.yearsOfExperience }} ans</b></div>
+            </div>
+          }
+          @if (d.address || d.city) {
+            <div class="fact">
+              <app-icon name="map-pin" />
+              <div><span>Adresse du cabinet</span><b>{{ d.address || d.city }}</b></div>
+            </div>
+          }
+          @if (d.languages) {
+            <div class="fact">
+              <app-icon name="globe" />
+              <div><span>Langues parlées</span><b>{{ d.languages }}</b></div>
+            </div>
+          }
+          @if (d.phone) {
+            <div class="fact">
+              <app-icon name="phone" />
+              <div><span>Téléphone</span><b>{{ d.phone }}</b></div>
+            </div>
+          }
+        </div>
+
+        @if (d.bio) {
+          <div class="about">
+            <h3>À propos</h3>
+            <p>{{ d.bio }}</p>
+          </div>
+        }
+      </aside>
+
+      <!-- ============ booking ============ -->
+      <section class="booking card">
+        <div class="card-header">
+          <div>
+            <h2>Choisissez votre créneau</h2>
+            <p class="muted small">
+              Du {{ rangeLabel().start | date: 'd MMM' }} au {{ rangeLabel().end | date: 'd MMM yyyy' }}
+              · {{ totalInRange() }} créneau{{ totalInRange() > 1 ? 'x' : '' }} disponible{{ totalInRange() > 1 ? 's' : '' }}
+            </p>
+          </div>
+          <div class="row">
+            <button class="btn btn-secondary btn-icon btn-sm" (click)="shift(-1)" [disabled]="!canGoBack() || loadingSlots()" aria-label="Jours précédents">
+              <app-icon name="chevron-left" [size]="16" />
+            </button>
+            <button class="btn btn-secondary btn-icon btn-sm" (click)="shift(1)" [disabled]="loadingSlots()" aria-label="Jours suivants">
+              <app-icon name="chevron-right" [size]="16" />
+            </button>
+          </div>
+        </div>
+
+        <div class="calendar" [class.loading]="loadingSlots()">
+          @for (col of columns(); track col.date.getTime()) {
+            <div class="day">
+              <div class="day-head" [class.today]="col.isToday">
+                <span class="dow">{{ col.date | date: 'EEE' }}</span>
+                <span class="dom">{{ col.date | date: 'd MMM' }}</span>
+              </div>
+              <div class="day-slots">
+                @for (s of col.slots; track s.id) {
+                  <button class="slot" [class.selected]="selected()?.id === s.id" (click)="select(s)"
+                          [attr.aria-pressed]="selected()?.id === s.id"
+                          [attr.aria-label]="'Créneau du ' + (s.startTime | date: 'EEEE d MMMM à HH:mm')">
+                    {{ s.startTime | date: 'HH:mm' }}
+                  </button>
+                } @empty {
+                  <span class="no-slot">—</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (!loadingSlots() && totalInRange() === 0) {
+          <div class="alert" style="margin: 0 24px 20px">
+            <app-icon name="info" [size]="18" />
+            <span>Aucune disponibilité sur ces dates. Utilisez les flèches pour voir les jours suivants.</span>
+          </div>
+        }
+
+        <div class="summary">
+          @if (selected(); as s) {
+            <div class="selected-box">
+              <span class="sel-icon"><app-icon name="calendar-check" [size]="20" /></span>
+              <div>
+                <div class="muted small">Créneau sélectionné</div>
+                <div class="sel-date">{{ s.startTime | date: 'EEEE d MMMM yyyy' }}</div>
+                <div class="sel-time">{{ s.startTime | date: 'HH:mm' }} – {{ s.endTime | date: 'HH:mm' }}</div>
+              </div>
+            </div>
+
+            @if (auth.isDoctor()) {
+              <div class="alert alert-warning">
+                <app-icon name="info" [size]="18" />
+                <span>Vous êtes connecté en tant que médecin. Utilisez un compte patient pour réserver.</span>
+              </div>
+            } @else {
+              <div class="field">
+                <label for="reason">Motif de la consultation <span class="muted">(facultatif)</span></label>
+                <textarea id="reason" class="textarea" [(ngModel)]="reason" maxlength="500"
+                          placeholder="Ex. : contrôle annuel, douleurs thoraciques, renouvellement d'ordonnance…"></textarea>
+              </div>
+              @if (bookingError()) {
+                <div class="alert alert-danger"><app-icon name="alert" [size]="18" /> <span>{{ bookingError() }}</span></div>
+              }
+              <button class="btn btn-primary btn-lg btn-block" (click)="book()" [disabled]="booking()">
+                @if (booking()) { <span class="spinner"></span> Réservation en cours… }
+                @else if (auth.isLoggedIn()) { <app-icon name="check" [size]="18" /> Confirmer le rendez-vous }
+                @else { <app-icon name="lock" [size]="18" /> Se connecter pour réserver }
+              </button>
+            }
+          } @else {
+            <div class="hint-box">
+              <app-icon name="clock" [size]="18" />
+              <span>Sélectionnez un horaire dans le calendrier ci-dessus pour continuer.</span>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</div>
+
+@if (confirmed(); as a) {
+  <div class="modal-backdrop" (click)="closeSuccess()">
+    <div class="modal success" role="dialog" aria-modal="true" aria-label="Rendez-vous confirmé" (click)="$event.stopPropagation()">
+      <div class="modal-body">
+        <span class="success-icon"><app-icon name="check" [size]="28" [stroke]="3" /></span>
+        <h2>Rendez-vous confirmé !</h2>
+        <p class="muted">Une notification a été envoyée à vous et au Dr. {{ a.doctorName }}.</p>
+        <div class="recap">
+          <div><app-icon name="user" [size]="16" /> Dr. {{ a.doctorName }} · {{ a.specialty }}</div>
+          <div><app-icon name="calendar" [size]="16" /> {{ a.startTime | date: 'EEEE d MMMM yyyy' }}</div>
+          <div><app-icon name="clock" [size]="16" /> {{ a.startTime | date: 'HH:mm' }} – {{ a.endTime | date: 'HH:mm' }}</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeSuccess()">Rester sur cette page</button>
+        <a routerLink="/appointments" class="btn btn-primary">Voir mes rendez-vous</a>
+      </div>
+    </div>
+  </div>
+}

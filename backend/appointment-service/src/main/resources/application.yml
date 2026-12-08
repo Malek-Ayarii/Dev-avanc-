@@ -1,0 +1,32 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: appointment-service
+  r2dbc:
+    url: r2dbc:h2:mem:///appointmentdb;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: 5672
+    username: guest
+    password: guest
+
+services:
+  doctor-service:
+    url: http://doctor-service
+
+jwt:
+  secret: ${JWT_SECRET:bWVkaWJvb2stc3VwZXItc2VjcmV0LWtleS1mb3Itand0LXNpZ25pbmctMjAyNi0yMDI3IQ==}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    hostname: localhost

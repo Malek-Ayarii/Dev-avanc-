@@ -1,0 +1,92 @@
+<div class="container page">
+  <div class="page-header">
+    <div>
+      <h1>Trouver un médecin</h1>
+      <p>Consultez les profils et réservez directement un créneau disponible.</p>
+    </div>
+  </div>
+
+  <div class="toolbar card">
+    <div class="input-icon search">
+      <app-icon name="search" [size]="18" />
+      <input class="input" [(ngModel)]="search" (ngModelChange)="onSearchInput()" (keydown.enter)="load()"
+             placeholder="Rechercher par nom, spécialité ou ville" aria-label="Rechercher un médecin" />
+    </div>
+    <div class="chips" role="group" aria-label="Filtrer par spécialité">
+      <button class="chip" [class.active]="!activeSpecialty()" (click)="selectSpecialty('')">Toutes</button>
+      @for (s of specialties(); track s) {
+        <button class="chip" [class.active]="activeSpecialty() === s" (click)="selectSpecialty(s)">{{ s }}</button>
+      }
+    </div>
+  </div>
+
+  @if (!loading() && !error()) {
+    <p class="result-count">
+      <b>{{ doctors().length }}</b> médecin{{ doctors().length > 1 ? 's' : '' }} trouvé{{ doctors().length > 1 ? 's' : '' }}
+      @if (activeSpecialty()) { en <b>{{ activeSpecialty() }}</b> }
+    </p>
+  }
+
+  @if (error()) {
+    <div class="card empty-state">
+      <span class="empty-icon"><app-icon name="alert" [size]="24" /></span>
+      <h3>Impossible de charger les médecins</h3>
+      <p>{{ error() }}</p>
+      <button class="btn btn-secondary" (click)="load()">Réessayer</button>
+    </div>
+  } @else if (loading()) {
+    <div class="list">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton" style="height: 150px"></div>
+      }
+    </div>
+  } @else {
+    <div class="list">
+      @for (d of doctors(); track d.id) {
+        <article class="doctor card card-hover">
+          <app-avatar [name]="d.fullName" size="xl" />
+          <div class="info">
+            <div class="name-row">
+              <h2><a [routerLink]="['/doctors', d.id]">Dr. {{ d.fullName }}</a></h2>
+              @if (d.rating) {
+                <span class="rating"><app-icon name="star" [size]="13" /> {{ d.rating }}</span>
+              }
+            </div>
+            <span class="badge badge-primary no-dot">{{ d.specialty }}</span>
+            <div class="meta">
+              @if (d.city) { <span><app-icon name="map-pin" [size]="14" /> {{ d.address || d.city }}</span> }
+              @if (d.yearsOfExperience) { <span><app-icon name="award" [size]="14" /> {{ d.yearsOfExperience }} ans d'expérience</span> }
+              @if (d.languages) { <span><app-icon name="globe" [size]="14" /> {{ d.languages }}</span> }
+            </div>
+            @if (d.bio) { <p class="bio">{{ d.bio }}</p> }
+          </div>
+          <div class="side">
+            <div class="fee">
+              <span class="muted small">Consultation</span>
+              <b>{{ d.consultationFee ?? '—' }} DT</b>
+            </div>
+            <div class="next" [class.none]="!d.nextAvailable">
+              @if (d.nextAvailable) {
+                <span class="small muted">Prochaine disponibilité</span>
+                <b>{{ d.nextAvailable | date: 'EEE d MMM · HH:mm' }}</b>
+                <span class="small muted">{{ d.availableSlots }} créneaux libres</span>
+              } @else {
+                <span class="small">Aucun créneau disponible</span>
+              }
+            </div>
+            <a class="btn btn-primary btn-block" [routerLink]="['/doctors', d.id]">
+              Prendre rendez-vous
+            </a>
+          </div>
+        </article>
+      } @empty {
+        <div class="card empty-state">
+          <span class="empty-icon"><app-icon name="search" [size]="24" /></span>
+          <h3>Aucun médecin ne correspond</h3>
+          <p>Essayez une autre spécialité ou modifiez votre recherche.</p>
+          <button class="btn btn-secondary" (click)="reset()">Réinitialiser les filtres</button>
+        </div>
+      }
+    </div>
+  }
+</div>

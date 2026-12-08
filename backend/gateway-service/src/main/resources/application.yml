@@ -1,0 +1,26 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: gateway-service
+
+app:
+  cors:
+    allowed-origins: http://localhost:4200
+
+jwt:
+  secret: ${JWT_SECRET:bWVkaWJvb2stc3VwZXItc2VjcmV0LWtleS1mb3Itand0LXNpZ25pbmctMjAyNi0yMDI3IQ==}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    hostname: localhost
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

@@ -1,0 +1,111 @@
+.auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - var(--nav-h));
+}
+
+.auth-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 56px;
+  background: var(--primary-700);
+  color: #cfe7ea;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: -120px;
+    bottom: -120px;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    border: 60px solid rgba(255, 255, 255, 0.05);
+  }
+
+  h2 { color: #fff; font-size: 30px; line-height: 1.2; margin-bottom: 12px; max-width: 420px; }
+  > p { max-width: 420px; }
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 36px;
+  max-width: 420px;
+}
+
+.feature {
+  display: flex;
+  gap: 14px;
+
+  .f-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+
+  b { display: block; color: #fff; font-weight: 600; font-size: 14px; }
+  span { font-size: 13px; }
+}
+
+.auth-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+
+  h1 { font-size: 26px; }
+  .sub { color: var(--muted); margin: 6px 0 28px; }
+}
+
+.switch {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+
+  a { font-weight: 600; }
+}
+
+.pwd-wrap {
+  position: relative;
+
+  .input { padding-right: 70px; }
+
+  .pwd-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 30px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover { background: #f1f5f9; color: var(--ink); }
+  }
+}
+
+@media (max-width: 900px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth-side { display: none; }
+}

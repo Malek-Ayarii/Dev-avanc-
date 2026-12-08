@@ -1,0 +1,19 @@
+description: |
+  Appointment-service asks for the details of an availability slot.
+name: should_return_slot_details
+request:
+  method: GET
+  url: /api/slots/1
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    slotId: 1
+    doctorId: 10
+    doctorEmail: amira.mansour@medibook.com
+    doctorName: Amira Mansour
+    specialty: Cardiologie
+    startTime: "2027-01-15T09:00:00"
+    endTime: "2027-01-15T09:30:00"
+    status: AVAILABLE

@@ -1,0 +1,20 @@
+description: |
+  Appointment-service reserves an AVAILABLE slot when a patient books it.
+  The slot comes back with status BOOKED and the doctor information needed to build the appointment.
+name: should_reserve_available_slot
+request:
+  method: POST
+  url: /api/slots/1/reserve
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    slotId: 1
+    doctorId: 10
+    doctorEmail: amira.mansour@medibook.com
+    doctorName: Amira Mansour
+    specialty: Cardiologie
+    startTime: "2027-01-15T09:00:00"
+    endTime: "2027-01-15T09:30:00"
+    status: BOOKED

@@ -1,0 +1,129 @@
+<div class="container page">
+  <div class="page-header">
+    <div>
+      <h1>Mes disponibilités</h1>
+      <p>Publiez vos créneaux de consultation. Les patients peuvent les réserver immédiatement.</p>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- ============ generator ============ -->
+    <section class="card generator">
+      <div class="card-header">
+        <h2>Ajouter des créneaux</h2>
+      </div>
+      <form class="card-body stack" (ngSubmit)="create()">
+        <div class="field">
+          <label for="date">Date</label>
+          <input id="date" type="date" class="input" name="date" [min]="minDate"
+                 [ngModel]="date()" (ngModelChange)="date.set($event)" required />
+        </div>
+
+        <div class="field">
+          <label>Plage rapide</label>
+          <div class="row row-wrap">
+            <button type="button" class="chip" [class.active]="start() === '09:00' && end() === '12:00'" (click)="preset('09:00', '12:00')">Matin · 9h–12h</button>
+            <button type="button" class="chip" [class.active]="start() === '14:00' && end() === '18:00'" (click)="preset('14:00', '18:00')">Après-midi · 14h–18h</button>
+            <button type="button" class="chip" [class.active]="start() === '09:00' && end() === '17:00'" (click)="preset('09:00', '17:00')">Journée · 9h–17h</button>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="gap: 12px">
+          <div class="field">
+            <label for="start">Début</label>
+            <input id="start" type="time" class="input" name="start" step="300"
+                   [ngModel]="start()" (ngModelChange)="start.set($event)" required />
+          </div>
+          <div class="field">
+            <label for="end">Fin</label>
+            <input id="end" type="time" class="input" name="end" step="300"
+                   [ngModel]="end()" (ngModelChange)="end.set($event)" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Durée d'une consultation</label>
+          <div class="segmented" role="radiogroup" aria-label="Durée">
+            @for (d of durations; track d) {
+              <button type="button" role="radio" [attr.aria-checked]="duration() === d"
+                      [class.active]="duration() === d" (click)="duration.set(d)">{{ d }} min</button>
+            }
+          </div>
+        </div>
+
+        <div class="preview" [class.empty]="preview() === 0">
+          <app-icon name="calendar-plus" [size]="18" />
+          @if (preview() > 0) {
+            <span><b>{{ preview() }} créneau{{ preview() > 1 ? 'x' : '' }}</b> de {{ duration() }} min seront créés le
+              <b>{{ date() | date: 'EEEE d MMMM' }}</b></span>
+          } @else {
+            <span>Plage horaire invalide</span>
+          }
+        </div>
+
+        @if (formError()) {
+          <div class="alert alert-danger"><app-icon name="alert" [size]="18" /> <span>{{ formError() }}</span></div>
+        }
+
+        <button class="btn btn-primary btn-block btn-lg" type="submit" [disabled]="creating() || preview() === 0">
+          @if (creating()) { <span class="spinner"></span> } @else { <app-icon name="plus" [size]="18" /> }
+          Publier les créneaux
+        </button>
+      </form>
+    </section>
+
+    <!-- ============ week ============ -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>Semaine du {{ weekStart() | date: 'd MMMM' }}</h2>
+          <div class="legend">
+            <span><i class="free"></i> {{ weekTotals().free }} libres</span>
+            <span><i class="booked"></i> {{ weekTotals().booked }} réservés</span>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn btn-secondary btn-icon btn-sm" (click)="shiftWeek(-1)" [disabled]="!canGoBack()" aria-label="Semaine précédente">
+            <app-icon name="chevron-left" [size]="16" />
+          </button>
+          <button class="btn btn-secondary btn-icon btn-sm" (click)="shiftWeek(1)" aria-label="Semaine suivante">
+            <app-icon name="chevron-right" [size]="16" />
+          </button>
+        </div>
+      </div>
+
+      <div class="week" [class.loading]="loading()">
+        @for (day of days(); track day.date.getTime()) {
+          <div class="day" [class.past]="day.isPast">
+            <div class="day-head" [class.today]="day.isToday">
+              <span class="dow">{{ day.date | date: 'EEE' }}</span>
+              <span class="dom">{{ day.date | date: 'd' }}</span>
+              @if (day.slots.length) {
+                <span class="fill" [title]="day.booked + ' / ' + day.slots.length + ' réservés'">
+                  <i [style.width.%]="(day.booked / day.slots.length) * 100"></i>
+                </span>
+              }
+            </div>
+            <div class="day-slots">
+              @for (s of day.slots; track s.id) {
+                <div class="slot" [class.booked]="s.status === 'BOOKED'" [class.past]="isPast(s)">
+                  <span>{{ s.startTime | date: 'HH:mm' }}</span>
+                  @if (s.status === 'BOOKED') {
+                    <app-icon name="user" [size]="12" />
+                  } @else if (!isPast(s)) {
+                    <button class="del" (click)="remove(s)" [disabled]="deleting() === s.id"
+                            [attr.aria-label]="'Supprimer le créneau de ' + (s.startTime | date: 'HH:mm')">
+                      <app-icon name="x" [size]="12" />
+                    </button>
+                  }
+                </div>
+              } @empty {
+                <span class="none">—</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+</div>

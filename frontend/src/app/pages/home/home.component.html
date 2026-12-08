@@ -1,0 +1,174 @@
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow"><app-icon name="shield" [size]="14" /> Plateforme de santé sécurisée</span>
+      <h1>Prenez rendez-vous avec un médecin, <span class="accent">en quelques clics.</span></h1>
+      <p class="lead">
+        Consultez les disponibilités en temps réel, réservez le créneau qui vous convient
+        et recevez une confirmation instantanée.
+      </p>
+
+      <form class="search-bar" (ngSubmit)="search()">
+        <div class="search-field">
+          <app-icon name="search" [size]="18" />
+          <input name="q" [(ngModel)]="query" placeholder="Nom du médecin, spécialité, ville…" aria-label="Rechercher" />
+        </div>
+        <div class="search-sep"></div>
+        <div class="search-field select-field">
+          <app-icon name="stethoscope" [size]="18" />
+          <select name="specialty" [(ngModel)]="specialty" aria-label="Spécialité">
+            <option value="">Toutes les spécialités</option>
+            @for (s of specialties(); track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit">Rechercher</button>
+      </form>
+
+      <div class="trust">
+        <span><app-icon name="check-circle" [size]="16" /> Confirmation immédiate</span>
+        <span><app-icon name="bell" [size]="16" /> Notifications automatiques</span>
+        <span><app-icon name="lock" [size]="16" /> Données protégées</span>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="visual-card main">
+        <div class="vc-head">
+          <span class="vc-avatar">AM</span>
+          <div>
+            <div class="vc-name">Dr. Amira Mansour</div>
+            <div class="vc-sub">Cardiologie · Tunis</div>
+          </div>
+          <span class="vc-rating"><app-icon name="star" [size]="13" /> 4.9</span>
+        </div>
+        <div class="vc-label">Prochaines disponibilités</div>
+        <div class="vc-days">
+          <div class="vc-day"><span>Lun</span><b>09:00</b><b class="sel">09:30</b><b>10:00</b></div>
+          <div class="vc-day"><span>Mar</span><b>14:00</b><b>14:30</b><b class="off">15:00</b></div>
+          <div class="vc-day"><span>Mer</span><b>09:00</b><b>11:30</b><b>16:00</b></div>
+        </div>
+      </div>
+      <div class="visual-card toast-card">
+        <span class="tc-icon"><app-icon name="check" [size]="16" [stroke]="3" /></span>
+        <div>
+          <div class="vc-name">Rendez-vous confirmé</div>
+          <div class="vc-sub">Lundi à 09:30 · notification envoyée</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head">
+    <div>
+      <h2>Spécialités</h2>
+      <p class="muted">Trouvez le bon spécialiste pour votre besoin</p>
+    </div>
+    <a routerLink="/doctors" class="btn btn-secondary btn-sm">Tous les médecins <app-icon name="arrow-right" [size]="14" /></a>
+  </div>
+  <div class="specialty-grid">
+    @for (s of specialties(); track s) {
+      <a class="specialty card card-hover" [routerLink]="['/doctors']" [queryParams]="{ specialty: s }">
+        <span class="sp-icon"><app-icon [name]="specialtyIcons[s] ?? 'stethoscope'" [size]="20" /></span>
+        <span class="sp-name">{{ s }}</span>
+        <app-icon name="chevron-right" [size]="16" class="sp-arrow" />
+      </a>
+    } @empty {
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="skeleton" style="height: 64px"></div>
+      }
+    }
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head">
+    <div>
+      <h2>Comment ça marche</h2>
+      <p class="muted">Votre consultation réservée en trois étapes</p>
+    </div>
+  </div>
+  <div class="grid grid-3">
+    <div class="step card card-pad">
+      <span class="step-num">1</span>
+      <h3>Trouvez votre médecin</h3>
+      <p class="muted">Filtrez par spécialité ou par ville et comparez les profils, tarifs et avis.</p>
+    </div>
+    <div class="step card card-pad">
+      <span class="step-num">2</span>
+      <h3>Choisissez un créneau</h3>
+      <p class="muted">Le calendrier affiche les disponibilités du médecin en temps réel, semaine par semaine.</p>
+    </div>
+    <div class="step card card-pad">
+      <span class="step-num">3</span>
+      <h3>Recevez la confirmation</h3>
+      <p class="muted">Une notification est envoyée automatiquement à vous et au médecin dès la réservation.</p>
+    </div>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head">
+    <div>
+      <h2>Médecins les mieux notés</h2>
+      <p class="muted">Des praticiens disponibles cette semaine</p>
+    </div>
+  </div>
+  <div class="grid grid-3">
+    @if (loading()) {
+      @for (i of [1, 2, 3]; track i) {
+        <div class="skeleton" style="height: 190px"></div>
+      }
+    } @else {
+      @for (d of doctors(); track d.id) {
+        <a class="doc card card-hover card-pad" [routerLink]="['/doctors', d.id]">
+          <div class="row">
+            <app-avatar [name]="d.fullName" size="lg" />
+            <div class="doc-id">
+              <div class="strong">Dr. {{ d.fullName }}</div>
+              <div class="muted small">{{ d.specialty }}</div>
+            </div>
+            @if (d.rating) {
+              <span class="rating"><app-icon name="star" [size]="13" /> {{ d.rating }}</span>
+            }
+          </div>
+          <div class="doc-meta">
+            <span><app-icon name="map-pin" [size]="14" /> {{ d.city }}</span>
+            <span><app-icon name="banknote" [size]="14" /> {{ d.consultationFee }} DT</span>
+          </div>
+          <div class="doc-next">
+            @if (d.nextAvailable) {
+              <app-icon name="clock" [size]="14" />
+              Prochain créneau : <b>{{ d.nextAvailable | date: 'EEE d MMM, HH:mm' }}</b>
+            } @else {
+              <span class="muted">Aucune disponibilité</span>
+            }
+          </div>
+        </a>
+      } @empty {
+        <div class="card empty-state" style="grid-column: 1 / -1">
+          <span class="empty-icon"><app-icon name="alert" [size]="24" /></span>
+          <h3>Médecins indisponibles</h3>
+          <p>Le service des médecins ne répond pas. Vérifiez que les microservices sont démarrés.</p>
+        </div>
+      }
+    }
+  </div>
+</section>
+
+@if (!auth.isLoggedIn()) {
+  <section class="container section">
+    <div class="cta card">
+      <div>
+        <h2>Vous êtes médecin ?</h2>
+        <p>Rejoignez MediBook, publiez vos disponibilités et recevez vos rendez-vous en ligne.</p>
+      </div>
+      <a routerLink="/register" [queryParams]="{ role: 'DOCTOR' }" class="btn btn-lg cta-btn">
+        Inscrire mon cabinet <app-icon name="arrow-right" [size]="16" />
+      </a>
+    </div>
+  </section>
+}

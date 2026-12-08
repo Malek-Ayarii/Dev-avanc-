@@ -1,0 +1,26 @@
+# Build output
+target/
+backend/*/target/
+frontend/dist/
+frontend/.angular/
+
+# Dependencies
+node_modules/
+
+# Runtime logs
+logs/
+*.log
+
+# IDE / tooling
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+.github/modernize/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+description: |
+  Reserving a slot that is already BOOKED must fail with 409 Conflict.
+name: should_reject_already_booked_slot
+request:
+  method: POST
+  url: /api/slots/2/reserve
+response:
+  status: 409
+  headers:
+    Content-Type: application/json
+  body:
+    status: 409
+    message: Ce créneau n'est plus disponible
